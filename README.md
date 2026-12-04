@@ -16,12 +16,19 @@ the Gibbs–Thomson equation, and the exact solution for diffusion-controlled gr
 
 The order parameter φ (0 = matrix, 1 = precipitate) and the composition c evolve as
 
-$$\frac{\partial \phi}{\partial t} = -L\left(\frac{\partial f}{\partial \phi} - 2\kappa_\phi \nabla^2\phi\right), \qquad
-\frac{\partial c}{\partial t} = \nabla\cdot\left(M\,\nabla\mu\right), \quad \mu = \frac{\partial f}{\partial c} - 2\kappa_c\nabla^2 c$$
+```math
+\frac{\partial \phi}{\partial t} = -L\left(\frac{\partial f}{\partial \phi} - 2\kappa_\phi \nabla^2\phi\right)
+```
+
+```math
+\frac{\partial c}{\partial t} = \nabla\cdot\left(M \nabla\mu\right), \qquad \mu = \frac{\partial f}{\partial c} - 2\kappa_c\nabla^2 c
+```
 
 with the free energy density
 
-$$f(c,\phi) = A\,c^2\,[1-h(\phi)] + B\,(1-c)^2\,h(\phi) + P\,\phi^2(1-\phi)^2, \qquad h(\phi) = \phi^3(10 - 15\phi + 6\phi^2).$$
+```math
+f(c,\phi) = A c^2 \left[1-h(\phi)\right] + B (1-c)^2 h(\phi) + P \phi^2(1-\phi)^2, \qquad h(\phi) = \phi^3(10 - 15\phi + 6\phi^2)
+```
 
 The matrix is stable at c = 0 and the precipitate at c = 1. Space is discretised with
 second-order finite differences, time with explicit Euler, and the composition update is
@@ -52,8 +59,12 @@ the decomposition pays off when each rank has its own GPU.*
 A single precipitate (R₀ = 6) grows in matrices with supersaturation c₀ = 0.1 to 0.5.
 **R² − R₀² rises linearly in time**, the signature of diffusion-controlled growth, and the
 slope increases steeply with supersaturation. The growth constant λ in R = λ√(Dt) is
-compared with the exact solution for a growing cylinder,
-Ω = (λ²/4) e^{λ²/4} E₁(λ²/4), with Ω = c₀ and D = 2AM:
+compared with the exact solution for a growing cylinder (Ω = c₀, D = 2AM):
+
+```math
+\Omega = \frac{\lambda^2}{4}\ e^{\lambda^2/4}\ E_1\left(\frac{\lambda^2}{4}\right)
+```
+
 
 | c₀ | λ simulation | λ theory | difference |
 |---|---|---|---|
