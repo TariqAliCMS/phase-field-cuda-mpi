@@ -226,6 +226,39 @@ def growth(runs, out_fig, out_res, sigma):
     return rows
 
 
+def growth_movie(runs, out_fig, half_width=45.0):
+    cases = []
+    for inp in sorted(glob.glob(f"{runs}/inputs/growth_c*.txt")):
+        name = os.path.basename(inp)[:-4]
+        p = read_params(inp)
+        steps, fc = frames(f"{runs}/{name}", "c")
+        cases.append((p, dict(zip(steps, fc))))
+    if not cases or len(cases[0][1]) < 3:
+        return
+    common = sorted(set.intersection(*[set(c[1]) for c in cases]))
+    p0 = cases[0][0]
+    n = int(round(half_width / p0["dx"]))
+    lo, hi = int(p0["nx"]) // 2 - n, int(p0["nx"]) // 2 + n
+    ext = [-half_width, half_width, -half_width, half_width]
+    imgs = []
+    for st in common:
+        fig, ax = plt.subplots(1, len(cases), figsize=(3.0 * len(cases), 3.75))
+        for a, (p, fr) in zip(ax, cases):
+            c = np.loadtxt(fr[st])[lo:hi, lo:hi].T
+            a.imshow(c, origin="lower", cmap="viridis", vmin=0, vmax=1, extent=ext)
+            a.set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)
+            a.set_xticks([]); a.set_yticks([])
+        fig.suptitle(f"time steps = {st:,}", fontsize=25, y=0.07)
+        fig.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.15, wspace=0.05)
+        fig.canvas.draw()
+        imgs.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy()))
+        plt.close(fig)
+    pal = imgs[-1].quantize(colors=256, method=Image.MEDIANCUT, dither=Image.NONE)
+    q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
+    q[0].save(f"{out_fig}/growth_movie.gif", save_all=True, append_images=q[1:] + [q[-1]] * 10,
+              duration=120, loop=0, optimize=False)
+
+
 if __name__ == "__main__":
     runs, repo = sys.argv[1], sys.argv[2]
     figs, res = f"{repo}/docs/figures", f"{repo}/results"
@@ -246,6 +279,7 @@ if __name__ == "__main__":
     fig_gibbs_thomson(gt, sigma, figs)
 
     if glob.glob(f"{runs}/growth_c*/stats.txt"):
+        growth_movie(runs, figs)
         for o, ls, lf, lc, rf, sl in growth(runs, figs, res, sigma):
             print(f"growth c0={o:.1f}: lambda sim {ls:.4f}  flat {lf:.4f} ({100 * (ls - lf) / lf:+.1f} %)  "
                   f"curvature {lc:.4f} ({100 * (ls - lc) / lc:+.1f} %)  R_fit {rf:.1f}")

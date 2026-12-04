@@ -51,6 +51,10 @@ the decomposition pays off when each rank has its own GPU.*
 
 ### 2. Supersaturation controls the growth rate
 
+<p align="center"><img src="docs/figures/growth_movie.gif" width="100%"></p>
+<p align="center"><em>One precipitate growing in matrices of supersaturation c₀ = 0.1 to 0.5, all at the same time.
+Colour is composition: yellow = precipitate (c ≈ 1); the dark ring is the solute-depleted zone around it.</em></p>
+
 <p align="center">
 <img src="docs/figures/growth_r2.png" width="48%">
 <img src="docs/figures/growth_rate.png" width="48%">
