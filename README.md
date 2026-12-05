@@ -38,15 +38,9 @@ written in flux form so that solute is conserved to machine precision.
 
 ### 1. Same answer on any number of MPI ranks
 
-| MPI ranks | max. difference from 1 rank |
-|---|---|
-| 1 | — |
-| 2 | **0** |
-| 4 | **0** |
-
-The fields after 20 000 steps (256 × 256) are bit-for-bit identical for 1, 2 and 4 ranks, so
-the halo exchange between slabs is exact. Solute is conserved to 5 × 10⁻¹³ over a million
-steps. A speed-up test with one GPU per rank on a large grid will be added.
+Running the same simulation on 1, 2 and 4 MPI ranks gives bit-for-bit identical fields
+(maximum difference exactly 0), so the halo exchange between slabs is exact. Solute is
+conserved to 5 × 10⁻¹³ over a million steps.
 
 ### 2. Supersaturation controls the growth rate
 
