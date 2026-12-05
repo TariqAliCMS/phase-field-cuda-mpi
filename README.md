@@ -36,18 +36,17 @@ written in flux form so that solute is conserved to machine precision.
 
 ## Results
 
-### 1. Same answer on any number of GPUs/ranks
+### 1. Same answer on any number of MPI ranks
 
-| MPI ranks | max. difference from 1 rank | time, 20 000 steps (256 × 256) |
-|---|---|---|
-| 1 | — | 3.7 s |
-| 2 | **0** | 25.2 s |
-| 4 | **0** | 46.5 s |
+| MPI ranks | max. difference from 1 rank |
+|---|---|
+| 1 | — |
+| 2 | **0** |
+| 4 | **0** |
 
-The fields are bit-for-bit identical for 1, 2 and 4 ranks, so the halo exchange between
-slabs is exact. Solute is conserved to 5 × 10⁻¹³ over a million steps. *The times above
-are for several ranks sharing one GPU, where the extra communication only costs time;
-the decomposition pays off when each rank has its own GPU.*
+The fields after 20 000 steps (256 × 256) are bit-for-bit identical for 1, 2 and 4 ranks, so
+the halo exchange between slabs is exact. Solute is conserved to 5 × 10⁻¹³ over a million
+steps. A speed-up test with one GPU per rank on a large grid will be added.
 
 ### 2. Supersaturation controls the growth rate
 
