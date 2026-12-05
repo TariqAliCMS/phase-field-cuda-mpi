@@ -147,21 +147,21 @@ def ripening(runs, out_fig, out_res):
     pick = [0, len(steps) // 10, len(steps) // 3, len(steps) - 1]
     fig, ax = plt.subplots(1, 4, figsize=(16, 4.6))
     for a, k in zip(ax, pick):
-        a.imshow(np.loadtxt(fc[k]).T, origin="lower", cmap="viridis", vmin=0, vmax=1)
+        a.imshow(np.loadtxt(fc[k]).T, origin="lower", cmap="RdYlBu_r", vmin=0, vmax=1)
         a.set_title(f"t = {t[k]:.0f}")
         a.set_xticks([]); a.set_yticks([])
     fig.tight_layout()
     fig.savefig(f"{out_fig}/ripening_snapshots.png", dpi=110)
     plt.close(fig)
 
-    cmap = plt.get_cmap("viridis")
+    cmap = plt.get_cmap("RdYlBu_r")
     imgs = []
     for k in range(len(steps)):
         c = np.clip(np.loadtxt(fc[k]).T[::-1], 0, 1)
         rgb = (cmap(c)[:, :, :3] * 255).astype(np.uint8)
-        im = Image.fromarray(rgb).resize((384, 384), Image.NEAREST)
+        im = Image.fromarray(rgb)
         imgs.append(im)
-    pal = imgs[len(imgs) // 2].quantize(colors=256, method=Image.MEDIANCUT, dither=Image.NONE)
+    pal = imgs[len(imgs) // 2].quantize(colors=96, method=Image.MEDIANCUT, dither=Image.NONE)
     q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
     q[0].save(f"{out_fig}/ripening.gif", save_all=True, append_images=q[1:] + [q[-1]] * 8,
               duration=80, loop=0, optimize=False)
@@ -245,7 +245,7 @@ def growth_movie(runs, out_fig, half_width=45.0):
         fig, ax = plt.subplots(1, len(cases), figsize=(3.0 * len(cases), 3.75))
         for a, (p, fr) in zip(ax, cases):
             c = np.loadtxt(fr[st])[lo:hi, lo:hi].T
-            a.imshow(c, origin="lower", cmap="viridis", vmin=0, vmax=1, extent=ext)
+            a.imshow(c, origin="lower", cmap="RdYlBu_r", vmin=0, vmax=1, extent=ext)
             a.set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)
             a.set_xticks([]); a.set_yticks([])
         fig.suptitle(f"time steps = {st:,}", fontsize=25, y=0.07)

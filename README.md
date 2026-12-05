@@ -10,7 +10,7 @@ The code is checked against three exact results: identical answers on any number
 the Gibbs–Thomson equation, and the exact solution for diffusion-controlled growth.
 
 <p align="center"><img src="docs/figures/ripening.gif" width="45%"></p>
-<p align="center"><em>Ostwald ripening: large precipitates grow at the expense of small ones (composition field).</em></p>
+<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones (composition field; red = precipitate, blue = matrix).</em></p>
 
 ## Model
 
@@ -98,9 +98,11 @@ smallest precipitate, whose radius is only three times the interface width.
 <p align="center"><img src="docs/figures/ripening_snapshots.png" width="100%"></p>
 <p align="center"><img src="docs/figures/ripening_kinetics.png" width="85%"></p>
 
-Starting from 25 random precipitates, small precipitates dissolve and their solute is
-carried to the large ones. The number of precipitates falls from 19 to 5 and the total
-free energy decreases throughout.
+100 precipitates of random size and position are placed on a 512 × 512 grid; where they
+overlap they merge, leaving 76. Small precipitates dissolve and their solute is carried to
+the large ones. The number of precipitates falls from 76 to 28, the mean radius grows from
+5.2 to 8.8, and the total free energy decreases throughout. Solute is conserved to
+6 × 10⁻¹².
 
 ## Build and run
 
