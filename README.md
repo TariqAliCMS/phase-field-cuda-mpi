@@ -10,7 +10,7 @@ The code is checked against three exact results: identical answers on any number
 the Gibbs–Thomson equation, and the exact solution for diffusion-controlled growth.
 
 <p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening.gif" width="50%"></p>
-<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (pale yellow: initial matrix composition, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 &lt; φ &lt; 1).</em></p>
+<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones. Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (pale yellow: initial matrix composition, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 &lt; φ &lt; 1).</em></p>
 
 ## Model
 
