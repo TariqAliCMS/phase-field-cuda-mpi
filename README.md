@@ -9,8 +9,8 @@ The domain is split into slabs, one per MPI rank, and each rank runs its slab on
 The code is checked against three exact results: identical answers on any number of ranks,
 the Gibbs–Thomson equation, and the exact solution for diffusion-controlled growth.
 
-<p align="center"><img src="docs/figures/ripening.gif" width="45%"></p>
-<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones (composition field; red = precipitate, blue = matrix).</em></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening.gif" width="50%"></p>
+<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (pale yellow: initial matrix composition, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 &lt; φ &lt; 1).</em></p>
 
 ## Model
 
@@ -44,13 +44,13 @@ conserved to 5 × 10⁻¹³ over a million steps.
 
 ### 2. Supersaturation controls the growth rate
 
-<p align="center"><img src="docs/figures/growth_movie.gif" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_movie.gif" width="100%"></p>
 <p align="center"><em>One precipitate growing in matrices of supersaturation c₀ = 0.1 to 0.5, all at the same time.
-Colour is composition: yellow = precipitate (c ≈ 1); the dark ring is the solute-depleted zone around it.</em></p>
+Top: phase field φ. Bottom: composition c; the white ring is the solute-depleted zone around the precipitate and the blue band is the diffuse interface.</em></p>
 
 <p align="center">
-<img src="docs/figures/growth_r2.png" width="48%">
-<img src="docs/figures/growth_rate.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_r2.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_rate.png" width="48%">
 </p>
 
 A single precipitate (R₀ = 6) grows in matrices with supersaturation c₀ = 0.1 to 0.5.
@@ -79,7 +79,7 @@ simulation grows more slowly, as it should.
 
 ### 3. Gibbs–Thomson equation
 
-<p align="center"><img src="docs/figures/gibbs_thomson.png" width="55%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/gibbs_thomson.png" width="55%"></p>
 
 A precipitate of radius R is in equilibrium with the matrix only at the chemical
 potential μ = σ/R. The interface energy σ = 0.972 is measured independently, from a
@@ -89,8 +89,8 @@ smallest precipitate, whose radius is only three times the interface width.
 
 ### 4. Ostwald ripening
 
-<p align="center"><img src="docs/figures/ripening_snapshots.png" width="100%"></p>
-<p align="center"><img src="docs/figures/ripening_kinetics.png" width="85%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening_snapshots.png" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening_kinetics.png" width="85%"></p>
 
 100 precipitates of random size and position are placed on a 512 × 512 grid; where they
 overlap they merge, leaving 76. Small precipitates dissolve and their solute is carried to
