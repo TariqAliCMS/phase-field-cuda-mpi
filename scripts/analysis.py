@@ -7,7 +7,24 @@ from scipy import ndimage
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from PIL import Image
+from PIL import Image, ImageDraw
+from matplotlib.colors import LinearSegmentedColormap
+
+PHI_CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
+C_CMAP = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
+
+
+BLUE = np.array([0.13, 0.40, 0.67])
+
+
+def comp_rgb(c, phi, c0):
+    w = np.clip(4 * np.clip(phi, 0, 1) * (1 - np.clip(phi, 0, 1)), 0, 1) ** 0.5
+    return C_CMAP(centred(c, c0))[..., :3] * (1 - w[..., None]) + BLUE * w[..., None]
+
+
+def centred(c, c0):
+    c = np.clip(c, 0, 1)
+    return np.where(c < c0, 0.5 * c / c0, 0.5 + 0.5 * (c - c0) / (1 - c0))
 
 plt.rcParams.update({"font.size": 19, "axes.titlesize": 19, "legend.fontsize": 16,
                      "lines.linewidth": 3.0, "lines.markersize": 10, "axes.linewidth": 1.5})
@@ -106,11 +123,22 @@ def fig_gibbs_thomson(gt, sigma, out):
     ax.set_xlabel("1 / R")
     ax.set_ylabel(r"chemical potential $\mu$")
     ax.set_xlim(0, x[-1]); ax.set_ylim(0, None)
-    ax.grid(alpha=0.3)
-    ax.legend(loc="upper left")
+    ax.legend(loc="upper left", frameon=False)
     fig.tight_layout()
     fig.savefig(f"{out}/gibbs_thomson.png", dpi=150)
     plt.close(fig)
+
+
+def label_strip(width, height, size, gap):
+    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100)
+    fig.text(0.5, 1 - 0.5 * size / height, "phase field φ", rotation=90, ha="center", va="center",
+             fontsize=15, fontweight="bold")
+    fig.text(0.5, 1 - (1.5 * size + gap) / height, "composition c", rotation=90, ha="center",
+             va="center", fontsize=15, fontweight="bold")
+    fig.canvas.draw()
+    img = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy())
+    plt.close(fig)
+    return img
 
 
 def ripening(runs, out_fig, out_res):
@@ -132,36 +160,45 @@ def ripening(runs, out_fig, out_res):
         for row in zip(t, F, N, Rm):
             f.write("%.4f,%.10e,%d,%.6f\n" % row)
 
-    fig, ax = plt.subplots(1, 2, figsize=(13, 5.2))
-    ax[0].plot(t, N, "-", color="#c0392b")
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.8))
+    ax[0].plot(t, N, "-", color="#c0392b", lw=3.5)
     ax[0].set_xlabel("time"); ax[0].set_ylabel("number of precipitates")
-    ax[1].plot(t, F, "-", color="#1f3b57")
+    ax[1].plot(t, F, "-", color="#1f3b57", lw=3.5)
     ax[1].set_xlabel("time"); ax[1].set_ylabel("total free energy")
     ax[1].set_yscale("log")
-    for a in ax:
-        a.grid(alpha=0.3)
+    for a, lab in zip(ax, "ab"):
+        a.text(-0.2, 1.02, f"({lab})", transform=a.transAxes, fontsize=22, fontweight="bold")
     fig.tight_layout()
     fig.savefig(f"{out_fig}/ripening_kinetics.png", dpi=150)
     plt.close(fig)
 
     pick = [0, len(steps) // 10, len(steps) // 3, len(steps) - 1]
-    fig, ax = plt.subplots(1, 4, figsize=(16, 4.6))
-    for a, k in zip(ax, pick):
-        a.imshow(np.loadtxt(fc[k]).T, origin="lower", cmap="RdYlBu_r", vmin=0, vmax=1)
-        a.set_title(f"t = {t[k]:.0f}")
-        a.set_xticks([]); a.set_yticks([])
+    fig, ax = plt.subplots(2, 4, figsize=(16, 8.6))
+    for j, k in enumerate(pick):
+        ax[0, j].imshow(np.loadtxt(fp[k]).T, origin="lower", cmap=PHI_CMAP, vmin=0, vmax=1)
+        ax[1, j].imshow(comp_rgb(np.loadtxt(fc[k]).T, np.loadtxt(fp[k]).T, p["c_matrix"]), origin="lower")
+        ax[0, j].set_title(f"t = {t[k]:.0f}")
+        for a in ax[:, j]:
+            a.set_xticks([]); a.set_yticks([])
+    ax[0, 0].set_ylabel("phase field φ")
+    ax[1, 0].set_ylabel("composition c")
     fig.tight_layout()
     fig.savefig(f"{out_fig}/ripening_snapshots.png", dpi=110)
     plt.close(fig)
 
-    cmap = plt.get_cmap("RdYlBu_r")
+    size, gap, left = 400, 8, 40
+    side = label_strip(left, 2 * size + gap, size, gap)
     imgs = []
     for k in range(len(steps)):
-        c = np.clip(np.loadtxt(fc[k]).T[::-1], 0, 1)
-        rgb = (cmap(c)[:, :, :3] * 255).astype(np.uint8)
-        im = Image.fromarray(rgb)
-        imgs.append(im)
-    pal = imgs[len(imgs) // 2].quantize(colors=96, method=Image.MEDIANCUT, dither=Image.NONE)
+        canvas = Image.new("RGB", (left + size, 2 * size + gap), "white")
+        ph, cc = np.loadtxt(fp[k]).T[::-1], np.loadtxt(fc[k]).T[::-1]
+        for row, rgb in enumerate((PHI_CMAP(np.clip(ph, 0, 1))[:, :, :3], comp_rgb(cc, ph, p["c_matrix"]))):
+            tile = Image.fromarray((rgb * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
+            canvas.paste(tile, (left, row * (size + gap)))
+        ImageDraw.Draw(canvas).rectangle([left, 0, left + size - 1, size - 1], outline=(170, 170, 170))
+        canvas.paste(side, (0, 0))
+        imgs.append(canvas)
+    pal = imgs[len(imgs) // 2].quantize(colors=128, method=Image.MEDIANCUT, dither=Image.NONE)
     q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
     q[0].save(f"{out_fig}/ripening.gif", save_all=True, append_images=q[1:] + [q[-1]] * 8,
               duration=80, loop=0, optimize=False)
@@ -207,7 +244,7 @@ def growth(runs, out_fig, out_res, sigma):
     ax.set_xlabel(r"time steps ($\times 10^5$)")
     ax.set_ylabel(r"R$^2$ $-$ R$_0^2$")
     ax.set_xlim(0, None); ax.set_ylim(0, None)
-    ax.grid(alpha=0.3); ax.legend(loc="upper left")
+    ax.legend(loc="upper left", frameon=False)
     fig.tight_layout()
     fig.savefig(f"{out_fig}/growth_r2.png", dpi=150)
     plt.close(fig)
@@ -219,7 +256,7 @@ def growth(runs, out_fig, out_res, sigma):
             ms=13, label="simulation")
     ax.set_xlabel(r"supersaturation c$_0$"); ax.set_ylabel(r"growth constant $\lambda$")
     ax.set_xlim(0, 0.55); ax.set_ylim(0, None)
-    ax.grid(alpha=0.3); ax.legend(loc="upper left")
+    ax.legend(loc="upper left", frameon=False)
     fig.tight_layout()
     fig.savefig(f"{out_fig}/growth_rate.png", dpi=150)
     plt.close(fig)
@@ -232,7 +269,8 @@ def growth_movie(runs, out_fig, half_width=45.0):
         name = os.path.basename(inp)[:-4]
         p = read_params(inp)
         steps, fc = frames(f"{runs}/{name}", "c")
-        cases.append((p, dict(zip(steps, fc))))
+        _, fp = frames(f"{runs}/{name}", "phi")
+        cases.append((p, dict(zip(steps, fc)), dict(zip(steps, fp))))
     if not cases or len(cases[0][1]) < 3:
         return
     common = sorted(set.intersection(*[set(c[1]) for c in cases]))
@@ -242,14 +280,19 @@ def growth_movie(runs, out_fig, half_width=45.0):
     ext = [-half_width, half_width, -half_width, half_width]
     imgs = []
     for st in common:
-        fig, ax = plt.subplots(1, len(cases), figsize=(3.0 * len(cases), 3.75))
-        for a, (p, fr) in zip(ax, cases):
-            c = np.loadtxt(fr[st])[lo:hi, lo:hi].T
-            a.imshow(c, origin="lower", cmap="RdYlBu_r", vmin=0, vmax=1, extent=ext)
-            a.set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)
-            a.set_xticks([]); a.set_yticks([])
-        fig.suptitle(f"time steps = {st:,}", fontsize=25, y=0.07)
-        fig.subplots_adjust(left=0.01, right=0.99, top=0.86, bottom=0.15, wspace=0.05)
+        fig, ax = plt.subplots(2, len(cases), figsize=(3.0 * len(cases) + 0.6, 7.0))
+        for j, (p, frc, frp) in enumerate(cases):
+            ax[0, j].imshow(np.loadtxt(frp[st])[lo:hi, lo:hi].T, origin="lower", cmap=PHI_CMAP,
+                            vmin=0, vmax=1, extent=ext)
+            ax[1, j].imshow(comp_rgb(np.loadtxt(frc[st])[lo:hi, lo:hi].T, np.loadtxt(frp[st])[lo:hi, lo:hi].T,
+                                     p["c_matrix"]), origin="lower", extent=ext)
+            ax[0, j].set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)
+            for a in ax[:, j]:
+                a.set_xticks([]); a.set_yticks([])
+        ax[0, 0].set_ylabel("φ", fontsize=27)
+        ax[1, 0].set_ylabel("c", fontsize=27)
+        fig.suptitle(f"time steps = {st:,}", fontsize=25, y=0.045)
+        fig.subplots_adjust(left=0.06, right=0.99, top=0.92, bottom=0.09, wspace=0.05, hspace=0.05)
         fig.canvas.draw()
         imgs.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy()))
         plt.close(fig)
