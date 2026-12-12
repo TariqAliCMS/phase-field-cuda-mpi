@@ -141,70 +141,6 @@ def label_strip(width, height, size, gap):
     return img
 
 
-def ripening(runs, out_fig, out_res):
-    p = read_params(f"{runs}/inputs/ripening.txt")
-    steps, fp = frames(f"{runs}/ripening", "phi", p["num_steps"])
-    _, fc = frames(f"{runs}/ripening", "c", p["num_steps"])
-    t, F, N, Rm = [], [], [], []
-    for s, a, b in zip(steps, fp, fc):
-        phi, c = np.loadtxt(a), np.loadtxt(b)
-        n = count_particles(phi)
-        t.append(s * p["dt"]); F.append(free_energy(phi, c, p)); N.append(n)
-        Rm.append(np.sqrt(phi.sum() * p["dx"] * p["dy"] / np.pi / max(n, 1)))
-    t, F, N, Rm = map(np.array, (t, F, N, Rm))
-    stats = np.loadtxt(f"{runs}/ripening/stats.txt")
-    stats = stats[stats[:, 0] <= p["num_steps"]]
-    drift = abs(stats[:, 2] - stats[0, 2]).max() / stats[0, 2]
-    with open(f"{out_res}/ripening.csv", "w") as f:
-        f.write("time,free_energy,particles,mean_radius\n")
-        for row in zip(t, F, N, Rm):
-            f.write("%.4f,%.10e,%d,%.6f\n" % row)
-
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.8))
-    ax[0].plot(t, N, "-", color="#c0392b", lw=3.5)
-    ax[0].set_xlabel("time"); ax[0].set_ylabel("number of precipitates")
-    ax[1].plot(t, F, "-", color="#1f3b57", lw=3.5)
-    ax[1].set_xlabel("time"); ax[1].set_ylabel("total free energy")
-    ax[1].set_yscale("log")
-    for a, lab in zip(ax, "ab"):
-        a.text(-0.2, 1.02, f"({lab})", transform=a.transAxes, fontsize=22, fontweight="bold")
-    fig.tight_layout()
-    fig.savefig(f"{out_fig}/ripening_kinetics.png", dpi=150)
-    plt.close(fig)
-
-    pick = [0, len(steps) // 10, len(steps) // 3, len(steps) - 1]
-    fig, ax = plt.subplots(2, 4, figsize=(16, 8.6))
-    for j, k in enumerate(pick):
-        ax[0, j].imshow(np.loadtxt(fp[k]).T, origin="lower", cmap=PHI_CMAP, vmin=0, vmax=1)
-        ax[1, j].imshow(comp_rgb(np.loadtxt(fc[k]).T, np.loadtxt(fp[k]).T, p["c_matrix"]), origin="lower")
-        ax[0, j].set_title(f"t = {t[k]:.0f}")
-        for a in ax[:, j]:
-            a.set_xticks([]); a.set_yticks([])
-    ax[0, 0].set_ylabel("phase field φ")
-    ax[1, 0].set_ylabel("composition c")
-    fig.tight_layout()
-    fig.savefig(f"{out_fig}/ripening_snapshots.png", dpi=110)
-    plt.close(fig)
-
-    size, gap, left = 400, 8, 40
-    side = label_strip(left, 2 * size + gap, size, gap)
-    imgs = []
-    for k in range(len(steps)):
-        canvas = Image.new("RGB", (left + size, 2 * size + gap), "white")
-        ph, cc = np.loadtxt(fp[k]).T[::-1], np.loadtxt(fc[k]).T[::-1]
-        for row, rgb in enumerate((PHI_CMAP(np.clip(ph, 0, 1))[:, :, :3], comp_rgb(cc, ph, p["c_matrix"]))):
-            tile = Image.fromarray((rgb * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
-            canvas.paste(tile, (left, row * (size + gap)))
-        ImageDraw.Draw(canvas).rectangle([left, 0, left + size - 1, size - 1], outline=(170, 170, 170))
-        canvas.paste(side, (0, 0))
-        imgs.append(canvas)
-    pal = imgs[len(imgs) // 2].quantize(colors=128, method=Image.MEDIANCUT, dither=Image.NONE)
-    q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
-    q[0].save(f"{out_fig}/ripening.gif", save_all=True, append_images=q[1:] + [q[-1]] * 8,
-              duration=80, loop=0, optimize=False)
-    return t, F, N, Rm, drift
-
-
 def growth_theory(omega):
     from scipy.special import exp1
     from scipy.optimize import brentq
@@ -326,9 +262,3 @@ if __name__ == "__main__":
         for o, ls, lf, lc, rf, sl in growth(runs, figs, res, sigma):
             print(f"growth c0={o:.1f}: lambda sim {ls:.4f}  flat {lf:.4f} ({100 * (ls - lf) / lf:+.1f} %)  "
                   f"curvature {lc:.4f} ({100 * (ls - lc) / lc:+.1f} %)  R_fit {rf:.1f}")
-
-    t, F, N, Rm, drift = ripening(runs, figs, res)
-    dF = np.diff(F)
-    print(f"ripening: {N[0]} -> {N[-1]} precipitates, mean R {Rm[0]:.2f} -> {Rm[-1]:.2f}")
-    print(f"free energy monotone: {np.all(dF <= 1e-9 * abs(F[0]))}  ({F[0]:.4f} -> {F[-1]:.4f})")
-    print(f"solute drift (relative, whole run): {drift:.1e}")
