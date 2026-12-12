@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 from matplotlib.colors import LinearSegmentedColormap
 
 PHI_CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
-C_CMAP = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
+C_CMAP = LinearSegmentedColormap.from_list("c", [(0, "#08306b"), (0.22, "#4a90c8"), (0.5, "#fffbe0"), (0.75, "#f6b26b"), (1, "#a50026")])
 
 
 EDGE = np.array([0.0, 0.0, 0.0])
@@ -27,13 +27,13 @@ def phi_rgb(phi):
     return with_interface(PHI_CMAP(np.clip(phi, 0, 1))[..., :3], phi)
 
 
-def comp_rgb(c, phi, c0):
-    return with_interface(C_CMAP(centred(c, c0))[..., :3], phi)
+def comp_rgb(c, c0, c_lo=0.0):
+    return C_CMAP(centred(c, c0, c_lo))[..., :3]
 
 
-def centred(c, c0):
-    c = np.clip(c, 0, 1)
-    return np.where(c < c0, 0.5 * c / c0, 0.5 + 0.5 * (c - c0) / (1 - c0))
+def centred(c, c0, c_lo=0.0):
+    c = np.clip(c, c_lo, 1)
+    return np.where(c < c0, 0.5 * (c - c_lo) / (c0 - c_lo), 0.5 + 0.5 * (c - c0) / (1 - c0))
 
 plt.rcParams.update({"font.size": 19, "axes.titlesize": 19, "legend.fontsize": 16,
                      "lines.linewidth": 3.0, "lines.markersize": 10, "axes.linewidth": 1.5})
@@ -239,8 +239,7 @@ def growth_movie(runs, out_fig, half_width=45.0):
         fig, ax = plt.subplots(2, len(cases), figsize=(3.0 * len(cases) + 0.6, 7.0))
         for j, (p, frc, frp) in enumerate(cases):
             ax[0, j].imshow(phi_rgb(np.loadtxt(frp[st])[lo:hi, lo:hi].T), origin="lower", extent=ext)
-            ax[1, j].imshow(comp_rgb(np.loadtxt(frc[st])[lo:hi, lo:hi].T, np.loadtxt(frp[st])[lo:hi, lo:hi].T,
-                                     p["c_matrix"]), origin="lower", extent=ext)
+            ax[1, j].imshow(comp_rgb(np.loadtxt(frc[st])[lo:hi, lo:hi].T, p["c_matrix"]), origin="lower", extent=ext)
             ax[0, j].set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)
             for a in ax[:, j]:
                 a.set_xticks([]); a.set_yticks([])

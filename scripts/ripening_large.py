@@ -10,6 +10,7 @@ from scipy import ndimage
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
+C_LO = 0.02
 from analysis import comp_rgb, phi_rgb, read_params, free_energy, title_strip
 
 plt.rcParams.update({"font.size": 19})
@@ -119,7 +120,7 @@ def main(packed, inp, figs, res):
         i = int(np.argmin(abs(t - x)))
         _, phi, c = load(files[i])
         ax[0, j].imshow(phi_rgb(phi.T), origin="lower")
-        ax[1, j].imshow(comp_rgb(c.T, phi.T, c0), origin="lower")
+        ax[1, j].imshow(comp_rgb(c.T, c0, C_LO), origin="lower")
         ax[0, j].set_title(f"t = {t[i]:.0f}  ({int(N[i])})", fontsize=20)
         for a in ax[:, j]:
             a.set_xticks([]); a.set_yticks([])
@@ -138,7 +139,7 @@ def main(packed, inp, figs, res):
         ph, cc = phi.T[::-1], c.T[::-1]
         canvas = Image.new("RGB", (width, height), "white")
         canvas.paste(head, (0, 0))
-        for col, rgb in enumerate((phi_rgb(ph), comp_rgb(cc, ph, c0))):
+        for col, rgb in enumerate((phi_rgb(ph), comp_rgb(cc, c0, C_LO))):
             tile = Image.fromarray((rgb * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
             canvas.paste(tile, (col * (size + gap), top))
         ImageDraw.Draw(canvas).rectangle([0, top, size - 1, top + size - 1], outline=(170, 170, 170))
