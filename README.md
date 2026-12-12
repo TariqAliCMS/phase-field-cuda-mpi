@@ -2,37 +2,17 @@
 
 ![language](https://img.shields.io/badge/code-CUDA%20%2B%20MPI%20%2B%20C-blue)
 ![model](https://img.shields.io/badge/model-Allen--Cahn%20%2B%20Cahn--Hilliard-orange)
-![validated](https://img.shields.io/badge/validated-Gibbs--Thomson%20%7C%20growth%20theory-success)
+![validated](https://img.shields.io/badge/validated-Gibbs--Thomson%20%7C%20growth%20theory%20%7C%20LSW-success)
 
 A phase-field model of precipitate growth and coarsening that runs on one or several GPUs.
 The domain is split into slabs, one per MPI rank, and each rank runs its slab on its own GPU.
 The code is checked against three exact results: identical answers on any number of ranks,
-the Gibbs–Thomson equation, and the exact solution for diffusion-controlled growth.
+the Gibbs–Thomson equation, and the exact solution for diffusion-controlled growth. On two
+GPUs it runs 1.95 times faster than on one, and a 2048 × 2048 ripening run reproduces the
+LSW coarsening law ⟨R⟩³ ∝ t.
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening.gif" width="50%"></p>
-<p align="center"><em>Ostwald ripening of 100 precipitates: large precipitates grow at the expense of small ones. Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (pale yellow: initial matrix composition, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 &lt; φ &lt; 1).</em></p>
-
-## Model
-
-The order parameter φ (0 = matrix, 1 = precipitate) and the composition c evolve as
-
-```math
-\frac{\partial \phi}{\partial t} = -L\left(\frac{\partial f}{\partial \phi} - 2\kappa_\phi \nabla^2\phi\right)
-```
-
-```math
-\frac{\partial c}{\partial t} = \nabla\cdot\left(M \nabla\mu\right), \qquad \mu = \frac{\partial f}{\partial c} - 2\kappa_c\nabla^2 c
-```
-
-with the free energy density
-
-```math
-f(c,\phi) = A c^2 \left[1-h(\phi)\right] + B (1-c)^2 h(\phi) + P \phi^2(1-\phi)^2, \qquad h(\phi) = \phi^3(10 - 15\phi + 6\phi^2)
-```
-
-The matrix is stable at c = 0 and the precipitate at c = 1. Space is discretised with
-second-order finite differences, time with explicit Euler, and the composition update is
-written in flux form so that solute is conserved to machine precision.
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/ripening.gif" width="50%"></p>
+<p align="center"><em>Ostwald ripening on a 2048 × 2048 grid, run on 2 GPUs: 1112 precipitates coarsen to 242. Top: phase field φ (white: matrix, red: precipitate). Bottom: composition c (pale yellow: initial matrix composition, white: solute-depleted matrix, red: precipitate; blue band: diffuse interface, 0 &lt; φ &lt; 1).</em></p>
 
 ## Results
 
@@ -44,13 +24,13 @@ conserved to 5 × 10⁻¹³ over a million steps.
 
 ### 2. Supersaturation controls the growth rate
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_movie.gif" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/growth_movie.gif" width="100%"></p>
 <p align="center"><em>One precipitate growing in matrices of supersaturation c₀ = 0.1 to 0.5, all at the same time.
 Top: phase field φ. Bottom: composition c; the white ring is the solute-depleted zone around the precipitate and the blue band is the diffuse interface.</em></p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_r2.png" width="48%">
-<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/growth_rate.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/growth_r2.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/growth_rate.png" width="48%">
 </p>
 
 A single precipitate (R₀ = 6) grows in matrices with supersaturation c₀ = 0.1 to 0.5.
@@ -79,7 +59,7 @@ simulation grows more slowly, as it should.
 
 ### 3. Gibbs–Thomson equation
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/gibbs_thomson.png" width="55%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/gibbs_thomson.png" width="55%"></p>
 
 A precipitate of radius R is in equilibrium with the matrix only at the chemical
 potential μ = σ/R. The interface energy σ = 0.972 is measured independently, from a
@@ -87,16 +67,46 @@ flat interface, and six precipitates of different size are relaxed to equilibriu
 The simulated μ agrees with σ/R within **0.3–2.3 %**; the largest difference is for the
 smallest precipitate, whose radius is only three times the interface width.
 
-### 4. Ostwald ripening
+### 4. Ostwald ripening on 2048 × 2048
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening_snapshots.png" width="100%"></p>
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/7a5a90c7e44793f7e6ffa69573715d7e6142ded4/docs/figures/ripening_kinetics.png" width="85%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/ripening_snapshots.png" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/ripening_kinetics.png" width="100%"></p>
 
-100 precipitates of random size and position are placed on a 512 × 512 grid; where they
-overlap they merge, leaving 76. Small precipitates dissolve and their solute is carried to
-the large ones. The number of precipitates falls from 76 to 28, the mean radius grows from
-5.2 to 8.8, and the total free energy decreases throughout. Solute is conserved to
-6 × 10⁻¹².
+1600 precipitates of random size and position are placed on a 2048 × 2048 grid (819 × 819
+length units); where they overlap they merge, leaving 1112. The run takes 5 million steps
+(t = 1000) on 2 GPUs, in 1 h 44 min. Small precipitates dissolve and their solute is carried
+to the large ones.
+
+- **(a)** The number of precipitates falls from 1112 to 242.
+- **(b)** For t ≥ 200 the cube of the mean radius grows linearly in time, as the
+  Lifshitz–Slyozov–Wagner (LSW) theory of coarsening predicts: d⟨R⟩³/dt = 1.31 (R² = 0.990),
+  and starting the fit anywhere between t = 200 and 400 changes the rate by less than 7 %.
+  ⟨R⟩ grows from 5.1 to 12.1.
+- **(c)** The radius distributions at t = 400 to 1000, scaled by ⟨R⟩, fall on one curve:
+  the growth is self-similar. The distribution is wider and flatter than the LSW curve,
+  because LSW assumes a vanishing precipitate fraction while here the precipitates cover 18 %
+  of the area.
+
+Solute is conserved to 3 × 10⁻¹¹ over the whole run.
+
+### 5. Multi-GPU performance
+
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/04878dca15ccad734819421afd3c13a47785c13a/docs/figures/scaling.png" width="85%"></p>
+
+Measured on RTX 3090 GPUs, one MPI rank per GPU, 5000 steps, median of three runs.
+
+| test | grid | GPUs | time per step | speed-up / efficiency |
+|---|---|---|---|---|
+| strong scaling | 4096 × 4096 | 1 | 8.88 ms | 1.00 |
+| strong scaling | 4096 × 4096 | 2 | 4.55 ms | **1.95× (98 %)** |
+| weak scaling | 4096 × 4096 | 1 | 8.88 ms | 100 % |
+| weak scaling | 8192 × 4096 | 2 | 9.23 ms | **96 %** |
+
+Splitting the same 4096 × 4096 problem over two GPUs halves the run time to within 2.5 %.
+Doubling the problem together with the number of GPUs keeps the time per step within 4 %.
+Only the halo rows (two rows of the slab per field) are exchanged between GPUs, so the
+communication cost is small next to the computation. One GPU updates 1.9 × 10⁹ grid cells
+per second.
 
 ## Build and run
 
@@ -106,7 +116,7 @@ scipy, matplotlib and pillow for the analysis.
 ```bash
 make ARCH=sm_86                       # set ARCH to your GPU (sm_70, sm_80, sm_86, sm_89, ...)
 mpirun -np 1 bin/pfm_cuda_mpi inputs/growth_c0.3.txt output
-mpirun -np 4 bin/pfm_cuda_mpi inputs/ripening.txt output   # nx must be divisible by the rank count
+mpirun -np 2 bin/pfm_cuda_mpi inputs/ripening.txt output   # nx must be divisible by the rank count
 ```
 
 With several GPUs in a node, rank *r* uses GPU *r* mod (number of GPUs).
@@ -114,7 +124,7 @@ To reproduce every result and figure in this README:
 
 ```bash
 pip install -r requirements.txt
-scripts/run_all.sh                    # about 50 minutes on one RTX 3060
+scripts/run_all.sh                    # the 2048 × 2048 ripening run alone takes ~1.7 h on 2 RTX 3090s
 ```
 
 ### Input file
@@ -148,7 +158,10 @@ The scheme is explicit: with Δx = 0.4 and unit coefficients the stability limit
 | `src/initial_condition.c` | circle, slab and random-precipitate initial states |
 | `src/read_params.c`, `src/write_output.c` | input and output |
 | `inputs/` | input files for every result above |
-| `scripts/analysis.py` | analysis and figures |
+| `scripts/analysis.py` | MPI identity, Gibbs–Thomson and growth analysis and figures |
+| `scripts/ripening_large.py` | ripening statistics, LSW test, snapshots and movie |
+| `scripts/pack_frames.py` | converts text snapshots to compressed `.npz` |
+| `scripts/scaling.py` | strong and weak scaling figure from `results/scaling.csv` |
 | `results/*.csv` | numbers behind every figure and table |
 
 ## Author
