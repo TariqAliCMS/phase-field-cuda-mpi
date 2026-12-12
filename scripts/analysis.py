@@ -14,12 +14,21 @@ PHI_CMAP = LinearSegmentedColormap.from_list("wr", ["#ffffff", "#b2001e"])
 C_CMAP = LinearSegmentedColormap.from_list("c", [(0, "#ffffff"), (0.5, "#fff9c4"), (0.75, "#f6b26b"), (1, "#a50026")])
 
 
-BLUE = np.array([0.13, 0.40, 0.67])
+EDGE = np.array([0.0, 0.0, 0.0])
+
+
+def with_interface(rgb, phi):
+    p = np.clip(phi, 0, 1)
+    w = np.clip(4 * p * (1 - p), 0, 1) ** 0.5
+    return rgb * (1 - w[..., None]) + EDGE * w[..., None]
+
+
+def phi_rgb(phi):
+    return with_interface(PHI_CMAP(np.clip(phi, 0, 1))[..., :3], phi)
 
 
 def comp_rgb(c, phi, c0):
-    w = np.clip(4 * np.clip(phi, 0, 1) * (1 - np.clip(phi, 0, 1)), 0, 1) ** 0.5
-    return C_CMAP(centred(c, c0))[..., :3] * (1 - w[..., None]) + BLUE * w[..., None]
+    return with_interface(C_CMAP(centred(c, c0))[..., :3], phi)
 
 
 def centred(c, c0):
@@ -129,6 +138,17 @@ def fig_gibbs_thomson(gt, sigma, out):
     plt.close(fig)
 
 
+def title_strip(width, height, size, gap, left, titles):
+    fig = plt.figure(figsize=(width / 100, height / 100), dpi=100)
+    for k, t in enumerate(titles):
+        fig.text((left + k * (size + gap) + 0.5 * size) / width, 0.45, t, ha="center", va="center",
+                 fontsize=17, fontweight="bold")
+    fig.canvas.draw()
+    img = Image.fromarray(np.asarray(fig.canvas.buffer_rgba())[:, :, :3].copy())
+    plt.close(fig)
+    return img
+
+
 def label_strip(width, height, size, gap):
     fig = plt.figure(figsize=(width / 100, height / 100), dpi=100)
     fig.text(0.5, 1 - 0.5 * size / height, "phase field φ", rotation=90, ha="center", va="center",
@@ -218,8 +238,7 @@ def growth_movie(runs, out_fig, half_width=45.0):
     for st in common:
         fig, ax = plt.subplots(2, len(cases), figsize=(3.0 * len(cases) + 0.6, 7.0))
         for j, (p, frc, frp) in enumerate(cases):
-            ax[0, j].imshow(np.loadtxt(frp[st])[lo:hi, lo:hi].T, origin="lower", cmap=PHI_CMAP,
-                            vmin=0, vmax=1, extent=ext)
+            ax[0, j].imshow(phi_rgb(np.loadtxt(frp[st])[lo:hi, lo:hi].T), origin="lower", extent=ext)
             ax[1, j].imshow(comp_rgb(np.loadtxt(frc[st])[lo:hi, lo:hi].T, np.loadtxt(frp[st])[lo:hi, lo:hi].T,
                                      p["c_matrix"]), origin="lower", extent=ext)
             ax[0, j].set_title(f"c$_0$ = {p['c_matrix']:.1f}", fontsize=27)

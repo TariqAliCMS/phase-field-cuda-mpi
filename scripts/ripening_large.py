@@ -7,10 +7,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy import ndimage
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
-from analysis import comp_rgb, PHI_CMAP, read_params, free_energy, label_strip
+from analysis import comp_rgb, phi_rgb, read_params, free_energy, title_strip
 
 plt.rcParams.update({"font.size": 19})
 
@@ -118,7 +118,7 @@ def main(packed, inp, figs, res):
     for j, x in enumerate(snap_t):
         i = int(np.argmin(abs(t - x)))
         _, phi, c = load(files[i])
-        ax[0, j].imshow(PHI_CMAP(np.clip(phi.T, 0, 1))[..., :3], origin="lower")
+        ax[0, j].imshow(phi_rgb(phi.T), origin="lower")
         ax[1, j].imshow(comp_rgb(c.T, phi.T, c0), origin="lower")
         ax[0, j].set_title(f"t = {t[i]:.0f}  ({int(N[i])})", fontsize=20)
         for a in ax[:, j]:
@@ -129,17 +129,21 @@ def main(packed, inp, figs, res):
     fig.savefig(os.path.join(figs, "ripening_snapshots.png"), dpi=110)
     plt.close(fig)
 
-    size, gap, left = 420, 8, 40
-    side = label_strip(left, 2 * size + gap, size, gap)
+    size, gap, top, bottom = 440, 10, 44, 40
+    width, height = 2 * size + gap, top + size + bottom
+    head = title_strip(width, top, size, gap, 0, ["phase field φ", "composition c"])
     imgs = []
-    for f in files:
+    for k, f in enumerate(files):
         _, phi, c = load(f)
         ph, cc = phi.T[::-1], c.T[::-1]
-        canvas = Image.new("RGB", (left + size, 2 * size + gap), "white")
-        for row, rgb in enumerate((PHI_CMAP(np.clip(ph, 0, 1))[..., :3], comp_rgb(cc, ph, c0))):
+        canvas = Image.new("RGB", (width, height), "white")
+        canvas.paste(head, (0, 0))
+        for col, rgb in enumerate((phi_rgb(ph), comp_rgb(cc, ph, c0))):
             tile = Image.fromarray((rgb * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
-            canvas.paste(tile, (left, row * (size + gap)))
-        canvas.paste(side, (0, 0))
+            canvas.paste(tile, (col * (size + gap), top))
+        ImageDraw.Draw(canvas).rectangle([0, top, size - 1, top + size - 1], outline=(170, 170, 170))
+        foot = title_strip(width, bottom, width, 0, 0, [f"t = {t[k]:.0f}     {int(N[k])} precipitates"])
+        canvas.paste(foot, (0, top + size))
         imgs.append(canvas)
     pal = imgs[len(imgs) // 2].quantize(colors=128, method=Image.MEDIANCUT, dither=Image.NONE)
     q = [im.quantize(palette=pal, dither=Image.NONE) for im in imgs]
