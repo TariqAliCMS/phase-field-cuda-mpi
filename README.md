@@ -11,7 +11,7 @@ the Gibbs–Thomson equation, and the exact solution for diffusion-controlled gr
 GPUs it runs 1.95 times faster than on one, and a 2048 × 2048 ripening run reproduces the
 LSW coarsening law ⟨R⟩³ ∝ t.
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/ripening.gif" width="90%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/ripening.gif" width="90%"></p>
 <p align="center"><em>Ostwald ripening on a 2048 × 2048 grid, run on 2 GPUs: 1112 precipitates coarsen to 242. Left: phase field φ (white: matrix, red: precipitate). The black band is the diffuse interface, 0 &lt; φ &lt; 1. Right: composition c, showing the diffusion field (cream: initial matrix composition, blue: solute-depleted matrix, red: precipitate). Lighter patches in the blue are solute released by dissolving small precipitates.</em></p>
 
 ## Results
@@ -24,13 +24,13 @@ conserved to 5 × 10⁻¹³ over a million steps.
 
 ### 2. Supersaturation controls the growth rate
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/growth_movie.gif" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/growth_movie.gif" width="100%"></p>
 <p align="center"><em>One precipitate growing in matrices of supersaturation c₀ = 0.1 to 0.5, all at the same time.
 Top: phase field φ. The black band is the diffuse interface. Bottom: composition c; the blue ring around each precipitate is the diffusion field, the region of matrix that has lost solute to the growing precipitate.</em></p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/growth_r2.png" width="48%">
-<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/growth_rate.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/growth_r2.png" width="48%">
+<img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/growth_rate.png" width="48%">
 </p>
 
 A single precipitate (R₀ = 6) grows in matrices with supersaturation c₀ = 0.1 to 0.5.
@@ -107,7 +107,7 @@ simulation grows more slowly, as it should.
 
 ### 3. Gibbs–Thomson equation
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/gibbs_thomson.png" width="55%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/gibbs_thomson.png" width="55%"></p>
 
 A precipitate of radius R is in equilibrium with the matrix only at the chemical
 potential μ = σ/R. The interface energy σ = 0.972 is measured independently, from a
@@ -117,8 +117,8 @@ smallest precipitate, whose radius is only three times the interface width.
 
 ### 4. Ostwald ripening on 2048 × 2048
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/ripening_snapshots.png" width="100%"></p>
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/ripening_kinetics.png" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/ripening_snapshots.png" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/ripening_kinetics.png" width="100%"></p>
 
 1600 precipitates of random size and position are placed on a 2048 × 2048 grid (819 × 819
 length units); where they overlap they merge, leaving 1112. The run takes 5 million steps
@@ -139,7 +139,7 @@ Solute is conserved to 3 × 10⁻¹¹ over the whole run.
 
 ### 5. Multi-GPU performance
 
-<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/6240dd67245613bd5ebf8a5475096e4e291e7867/docs/figures/scaling.png" width="85%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/TariqAliCMS/phase-field-cuda-mpi/600841bd97b4960bd083e77d91b2b0410d3b3830/docs/figures/scaling.png" width="85%"></p>
 
 Measured on RTX 3090 GPUs, one MPI rank per GPU, 5000 steps, median of three runs.
 
