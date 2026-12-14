@@ -1,0 +1,4 @@
+ranks,max_abs_difference_vs_1_rank,wall_time_s_20000_steps
+1,0.000e+00,3.74
+2,0.000e+00,25.22
+4,0.000e+00,46.45

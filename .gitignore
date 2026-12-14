@@ -1,0 +1,6 @@
+build/
+bin/
+output/
+runs/
+*.o
+__pycache__/
